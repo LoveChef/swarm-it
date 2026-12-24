@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/*.test.mjs
+      - name: Installer round trip
+        run: |
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude config"
+          ./install.sh && ./install.sh
+          diff -r skills/swarm-it "$CLAUDE_CONFIG_DIR/skills/swarm-it"
+          ./install.sh --uninstall
+          test ! -e "$CLAUDE_CONFIG_DIR/skills/swarm-it"
+      - if: runner.os == 'Linux'
+        run: shellcheck install.sh
