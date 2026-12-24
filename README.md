@@ -6,7 +6,7 @@
 
 **swarm-it** is a free, open source [Claude Code](https://code.claude.com/docs) skill that runs many AI agents in parallel on one task: bug hunts, code audits, research, large builds and architecture decisions. Other agents then try to tear the result apart, and it all gets reported like a streamer on their fourth energy drink.
 
-**[Website](https://lovechef.github.io/swarm-it/)** · [Install](#install) · [Modes](#three-ways-to-swarm) · [Agent limits](#pick-your-damage) · [FAQ](#faq)
+**[Website](https://lovechef.github.io/swarm-it/)** · [Agent swarms explained](https://lovechef.github.io/swarm-it/claude-code-agent-swarm/) · [Svenska](https://lovechef.github.io/swarm-it/sv/) · [Install](#install) · [Modes](#three-ways-to-swarm) · [Agent limits](#pick-your-damage) · [FAQ](#faq)
 
 The voice is a joke. The engine is not.
 

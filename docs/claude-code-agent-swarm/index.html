@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code agent swarm: subagents, teams or workflows?</title>
+<meta name="description" content="How to run a swarm of agents in Claude Code. Compare subagents, agent teams, dynamic workflows and the free swarm-it skill, and see when each one fits.">
+<link rel="canonical" href="https://lovechef.github.io/swarm-it/claude-code-agent-swarm/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312151B'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23F5B829'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="swarm-it">
+<meta property="og:title" content="Claude Code agent swarm: subagents, teams or workflows?">
+<meta property="og:description" content="How to run a swarm of agents in Claude Code. Compare subagents, agent teams, dynamic workflows and the free swarm-it skill, and see when each one fits.">
+<meta property="og:url" content="https://lovechef.github.io/swarm-it/claude-code-agent-swarm/">
+<meta property="og:image" content="https://lovechef.github.io/swarm-it/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12151B">
+<link rel="stylesheet" href="/swarm-it/style.css">
+</head>
+<body>
+<main>
+<nav><a href="/swarm-it/">swarm-it</a><a href="https://github.com/LoveChef/swarm-it">GitHub</a></nav>
+<h1 style="font-size:clamp(1.9rem,5vw,3rem);margin-top:48px">How to run an agent swarm in Claude Code</h1>
+<p>An agent swarm is several AI agents working on parts of one task at the same time. Claude Code has three built-in ways to do that. swarm-it is a skill built on two of them, workflows and subagents, with the split, the checking and the agent limits already decided.</p>
+<h2>Subagents, agent teams, workflows and swarm-it compared</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Option</th><th scope="col">Who runs the plan</th><th scope="col">Good fit</th><th scope="col">Worth knowing</th></tr></thead>
+<tbody>
+<tr><th scope="row">Subagents</th><td>Claude, turn by turn</td><td>A few focused side tasks</td><td>Built in. Each one has its own context and reports back</td></tr>
+<tr><th scope="row">Agent teams</th><td>A lead agent</td><td>Work where agents must talk to each other</td><td>Experimental and off by default</td></tr>
+<tr><th scope="row">Workflows</th><td>A script Claude writes</td><td>Large audits, migrations and research</td><td>On all paid plans. On Pro you turn it on in <code>/config</code></td></tr>
+<tr><th scope="row">swarm-it</th><td>A ready-made, tested script</td><td>Bug hunts, parallel builds and hard decisions</td><td>Uses workflows when available and subagents otherwise</td></tr>
+</tbody></table></div>
+<p>Facts about Claude Code come from its documentation on <a href="https://code.claude.com/docs/en/sub-agents">subagents</a>, <a href="https://code.claude.com/docs/en/agent-teams">agent teams</a> and <a href="https://code.claude.com/docs/en/workflows">workflows</a>, read on December 24, 2026.</p>
+<h2>When a swarm is worth it</h2>
+<ul>
+<li>The task splits into parts that do not depend on each other.</li>
+<li>A missed bug costs more than the extra tokens.</li>
+<li>You want a second agent to challenge the first one's answer.</li>
+</ul>
+<p>For a small fix, or a chain of steps that each need the last one, a single session is cheaper and usually faster.</p>
+<h2>Run your first swarm</h2>
+<pre><code>git clone https://github.com/LoveChef/swarm-it.git &amp;&amp; ./swarm-it/install.sh</code></pre>
+<p>Open a new Claude Code session and start small. <code>warmup</code> caps a bug hunt at 6 agents:</p>
+<pre><code>/swarm-it warmup hunt for bugs in the payment code</code></pre>
+<p>See the <a href="/swarm-it/#limits">agent limits</a> for every size and mode.</p>
+</main>
+<footer><p>MIT licensed. An unofficial fan parody, not affiliated with or endorsed by xQc or Anthropic. <a href="https://github.com/LoveChef/swarm-it">Source code</a></p></footer>
+</body>
+</html>

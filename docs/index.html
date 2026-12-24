@@ -6,6 +6,9 @@
 <title>swarm-it: multi-agent swarm skill for Claude Code</title>
 <meta name="description" content="Free, open source Claude Code skill that runs parallel AI agents on one task: bug hunts, code audits, builds and decisions, with independent verification.">
 <link rel="canonical" href="https://lovechef.github.io/swarm-it/">
+<link rel="alternate" hreflang="en" href="https://lovechef.github.io/swarm-it/">
+<link rel="alternate" hreflang="sv" href="https://lovechef.github.io/swarm-it/sv/">
+<link rel="alternate" hreflang="x-default" href="https://lovechef.github.io/swarm-it/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312151B'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23F5B829'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="swarm-it">
@@ -19,36 +22,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#12151B">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "swarm-it", "description": "Free, open source Claude Code skill that runs parallel AI agents on one task: bug hunts, code audits, builds and decisions, with independent verification.", "url": "https://lovechef.github.io/swarm-it/", "codeRepository": "https://github.com/LoveChef/swarm-it", "programmingLanguage": "JavaScript", "license": "https://github.com/LoveChef/swarm-it/blob/main/LICENSE", "image": "https://lovechef.github.io/swarm-it/social.png", "author": {"@type": "Person", "name": "LoveChef", "url": "https://github.com/LoveChef"}}</script>
-<style>
-:root{color-scheme:dark;--bg:#12151B;--line:#2B313B;--text:#F4F5F7;--dim:#A9B1BD;--hot:#F5B829;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,sans-serif}
-main,footer{max-width:960px;margin:auto;padding:0 24px}
-a{color:var(--hot)}
-:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
-h1,h2,h3{line-height:1.2;text-wrap:balance}
-h1{font:700 clamp(2.1rem,6vw,3.5rem)/1.1 var(--mono);margin:0 0 20px}
-h1 span{display:block;font:600 clamp(1.15rem,3vw,1.5rem)/1.35 system-ui,sans-serif;color:var(--dim);margin-top:12px}
-h2{font-size:1.7rem;margin:72px 0 16px}
-h3{font-size:1.1rem;margin:28px 0 6px}
-p{max-width:66ch;margin:0 0 16px}
-.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center;padding-top:64px}
-.burst{width:100%;height:auto}
-.burst g{stroke-width:3;stroke-linecap:round}
-pre{background:#0B0D11;border:1px solid var(--line);border-radius:8px;padding:16px 18px;overflow-x:auto;font:15px/1.6 var(--mono);margin:0 0 16px}
-code{font-family:var(--mono);font-size:.94em}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid var(--line)}
-thead th{color:var(--dim);font-weight:500}
-tbody th{font-family:var(--mono);color:var(--hot)}
-li{max-width:66ch;margin-bottom:8px}
-footer{color:var(--dim);font-size:15px;margin-top:80px;padding-bottom:48px}
-@media(max-width:720px){.hero{grid-template-columns:1fr;padding-top:32px}.burst{order:-1}h2{margin-top:56px}}
-</style>
+<link rel="stylesheet" href="/swarm-it/style.css">
 </head>
 <body>
 <main>
+<nav><a href="/swarm-it/claude-code-agent-swarm/">Claude Code agent swarms explained</a><a href="/swarm-it/sv/" hreflang="sv" lang="sv">Svenska</a></nav>
 <section class="hero">
 <div>
 <h1>/swarm-it <span>A multi-agent swarm skill for Claude Code</span></h1>
@@ -85,6 +63,7 @@ footer{color:var(--dim);font-size:15px;margin-top:80px;padding-bottom:48px}
 <li>Agents that died and work that was skipped are listed, not hidden.</li>
 </ul>
 <p>Agents can still be wrong. Read the diff.</p>
+<p>Not sure you need a swarm? Compare <a href="/swarm-it/claude-code-agent-swarm/">subagents, agent teams, workflows and swarm-it</a>.</p>
 <h2 id="faq">Questions</h2>
 <h3>What is a Claude Code agent swarm?</h3><p>Several AI agents working on parts of the same task at the same time, coordinated by one lead session. swarm-it splits the task into lanes, runs the agents in parallel, and has separate agents check the results.</p><h3>How is this different from asking Claude Code to use subagents?</h3><p>Ordinary subagents are launched ad hoc. swarm-it runs a fixed engine with agent limits, file ownership for parallel builders, independent verification, and a list of anything that failed or was skipped.</p><h3>How many tokens does it use?</h3><p>It depends on the task and the size you pick. warmup starts at most 14 agents, juiced at most 28 and max at most 106. Every agent uses tokens from your plan or API account, so start with warmup.</p><h3>Will it change or commit my code?</h3><p>The hunt and brawl modes tell their agents to leave your files alone. The build mode edits files. No mode commits, pushes or deploys on its own.</p><h3>Is it made by xQc or Anthropic?</h3><p>No. It is an unofficial fan parody of a streaming style, with no affiliation or endorsement.</p>
 </main>
