@@ -1,10 +1,12 @@
-![/swarm-it](assets/banner.svg)
+![swarm-it, a multi-agent swarm skill for Claude Code](assets/banner.svg)
 
-# /swarm-it
+# swarm-it: a multi-agent swarm skill for Claude Code
 
 [![CI](https://github.com/LoveChef/swarm-it/actions/workflows/ci.yml/badge.svg)](https://github.com/LoveChef/swarm-it/actions/workflows/ci.yml)
 
-A [Claude Code](https://code.claude.com/docs) skill that throws a coordinated swarm of agents at one task, makes other agents try to tear the result apart, and reports back like a streamer on their fourth energy drink.
+**swarm-it** is a free, open source [Claude Code](https://code.claude.com/docs) skill that runs many AI agents in parallel on one task: bug hunts, code audits, research, large builds and architecture decisions. Other agents then try to tear the result apart, and it all gets reported like a streamer on their fourth energy drink.
+
+**[Website](https://lovechef.github.io/swarm-it/)** · [Install](#install) · [Modes](#three-ways-to-swarm) · [Agent limits](#pick-your-damage) · [FAQ](#faq)
 
 The voice is a joke. The engine is not.
 
@@ -15,6 +17,8 @@ The voice is a joke. The engine is not.
 > Okay okay okay. Chat, look at this repo. LOOK at it. Eight lanes, hunt mode, 23 agents tops. Full send.
 
 ## Install
+
+Install the `/swarm-it` slash command for Claude Code on macOS or Linux:
 
 ```bash
 git clone https://github.com/LoveChef/swarm-it.git && ./swarm-it/install.sh
@@ -59,6 +63,28 @@ The numbers are the most agents one run can start. **Every agent uses tokens fro
 - **It never commits, pushes or deploys on its own.** Typing `/swarm-it` approves the swarm, nothing else.
 
 Agents can still be wrong. Read the diff.
+
+## FAQ
+
+### What is a Claude Code agent swarm?
+
+Several AI agents working on parts of the same task at the same time, coordinated by one lead session. swarm-it splits the task into lanes, runs the agents in parallel, and has separate agents check the results.
+
+### How is this different from asking Claude Code to use subagents?
+
+Ordinary subagents are launched ad hoc. swarm-it runs a fixed engine with agent limits, file ownership for parallel builders, independent verification, and a list of anything that failed or was skipped.
+
+### How many tokens does it use?
+
+It depends on the task and the size you pick. warmup starts at most 14 agents, juiced at most 28 and max at most 106. Every agent uses tokens from your plan or API account, so start with warmup.
+
+### Will it change or commit my code?
+
+The hunt and brawl modes tell their agents to leave your files alone. The build mode edits files. No mode commits, pushes or deploys on its own.
+
+### Is it made by xQc or Anthropic?
+
+No. It is an unofficial fan parody of a streaming style, with no affiliation or endorsement.
 
 ## Development
 
