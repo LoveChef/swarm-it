@@ -1,4 +1,7 @@
-![swarm-it, a multi-agent swarm skill for Claude Code](assets/banner.svg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/swarm-it-still.webp">
+  <img src="assets/swarm-it.webp" width="960" alt="Demo of the swarm-it skill for Claude Code: eight agents, shown as coloured cursors, build a checkout page at once, other agents review it, a stray edit is flagged and a missing discount is fixed">
+</picture>
 
 # swarm-it: a multi-agent swarm skill for Claude Code
 
