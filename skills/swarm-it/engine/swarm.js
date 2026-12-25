@@ -53,6 +53,13 @@ const REVIEW = obj({
   issues: list(obj({ severity: oneOf('blocker', 'minor'), location: str, problem: str, fix: str })),
 })
 const INTEGRATED = obj({ passed: { type: 'boolean' }, evidence: str, changes: str, remaining: list(str) })
+const FIRST_INTEGRATED = obj({
+  strayed: obj({
+    checked: { type: 'boolean', description: 'true only if every command succeeded' },
+    files: { type: 'array', items: str, description: 'The paths the last command printed, copied exactly' },
+  }),
+  ...INTEGRATED.properties,
+})
 const PROPOSAL = obj({ summary: str, proposal: str, tradeoffs: str, risks: str })
 const SCORES = obj({
   scores: list(obj({ id: { type: 'integer' }, score: { type: 'number' }, reason: str })),
@@ -89,7 +96,11 @@ function readArgs(raw) {
     if (names.has(lane.name)) fail(`duplicate lane name "${lane.name}"`)
     names.add(lane.name)
   }
-  if (a.mode === 'build') checkOwnership(a.lanes)
+  if (a.mode === 'build') {
+    checkOwnership(a.lanes)
+    // This ends up in a shell command, so only a git object id gets through.
+    if (a.baseline && !/^([0-9a-f]{40}|[0-9a-f]{64})$/.test(a.baseline)) fail('baseline must be the full tree id that git write-tree printed')
+  }
   return { ...a, size, context: a.context ?? '', check: a.check ?? '' }
 }
 
@@ -99,15 +110,15 @@ function ownedPath(lane, file) {
   if (/^([/\\]|[a-z]:)/i.test(file.trim()) || parts.includes('..')) fail(`"${file}" must be relative to the project root`)
   // Square brackets are allowed: Next.js and friends use them in real paths.
   if (/[*?{}]/.test(file)) fail(`"${file}" is a glob. List files or directories`)
-  // Case-insensitive, because the default macOS and Windows filesystems are.
-  return parts.join('/').toLowerCase()
+  return parts.join('/')
 }
 
 function checkOwnership(lanes) {
   const owned = []
   for (const lane of lanes) {
     if (!Array.isArray(lane.files) || !lane.files.length) fail(`build lane "${lane.name}" must list the files it owns`)
-    for (const file of lane.files) owned.push({ lane: lane.name, file, path: ownedPath(lane.name, file) })
+    // Case-insensitive, because the default macOS and Windows filesystems are.
+    for (const file of lane.files) owned.push({ lane: lane.name, file, path: ownedPath(lane.name, file).toLowerCase() })
   }
   const covers = (a, b) => a === '' || a === b || b.startsWith(`${a}/`)
   for (const [i, a] of owned.entries()) {
@@ -237,6 +248,26 @@ async function verify(findings) {
 
 // ---------- build ----------
 
+// Prints the id of a git tree holding the working files as they are now, without
+// touching the real index. SKILL.md has the same command for the baseline.
+const SNAPSHOT = String.raw`T=$(mktemp -d); cp "$(git rev-parse --git-path index)" "$T/i" 2>/dev/null; GIT_INDEX_FILE="$T/i" git add -A && GIT_INDEX_FILE="$T/i" git write-tree; rm -r "$T"`
+
+// Builders share one checkout, so git cannot say who changed a file. It can say
+// which changed files belong to no lane. Runs before the integrator edits anything.
+function strayCheck() {
+  const quote = (s) => `'${s.replace(/'/g, `'\\''`)}'`
+  const owned = input.lanes.flatMap((l) => l.files.map((f) => quote(`:(exclude,icase,literal)${ownedPath(l.name, f) || '.'}`)))
+  return `# Before you change anything
+Run this from the project root in a POSIX shell (Git Bash on Windows), exactly as written:
+
+NOW=$(${SNAPSHOT}) && git -c core.quotePath=false diff --no-renames --name-only ${input.baseline} "$NOW" -- ':(top)' ${owned.join(' ')}
+
+It prints the files that changed during the build but belong to no lane. Copy them into strayed.files. No output means an empty list. If the command fails, set strayed.checked to false.
+Look at each file it prints. A builder may have wandered, or the user may have edited it meanwhile, so do not revert it on a guess. Say in changes what each one is.
+
+`
+}
+
 async function build() {
   log(`${input.lanes.length} builders`)
   const ownership = input.lanes.map((l) => `${l.name}: ${l.files.join(', ')}`).join('\n')
@@ -273,21 +304,27 @@ async function build() {
   let blockers = []
   let integration = null
   let reviewed = false
+  let strayed = null
   for (let round = 1; round <= size.rounds; round++) {
+    const checkStrays = round === 1 && Boolean(input.baseline)
     integration = await spawn(`integrate:${round}`, 'Integrate', brief(
       'You are the integrator. The builders are finished and you are the only one writing now. Make the pieces work as one.',
       'You may edit any file the task needs. Do not commit, stash, reset or switch branch, and leave unrelated uncommitted work alone. Never weaken or skip a test to make it pass.',
-      `# Lane reports (null means that agent died, so check that lane's files)\n${json(lanes)}\n\n# Blockers from the last review\n${json(blockers)}\n\n${input.check ? `Run this check and fix what fails: ${input.check}` : 'Find and run the most relevant existing checks.'}\nSet passed to true only if you ran a check last and it succeeded. Quote its result in evidence.`,
-    ), INTEGRATED)
+      `${checkStrays ? strayCheck() : ''}# Lane reports (null means that agent died, so check that lane's files)\n${json(lanes)}\n\n# Blockers from the last review\n${json(blockers)}\n\n${input.check ? `Run this check and fix what fails: ${input.check}` : 'Find and run the most relevant existing checks.'}\nSet passed to true only if you ran a check last and it succeeded. Quote its result in evidence.`,
+    ), checkStrays ? FIRST_INTEGRATED : INTEGRATED)
+    if (round === 1) {
+      if (integration?.strayed?.checked) strayed = integration.strayed.files
+      else gaps.push(`not checked: files changed outside the lanes (${input.baseline ? 'the check did not finish' : 'no baseline'})`)
+    }
     const review = await spawn(`final-review:${round}`, 'Integrate', brief(
       'You review the finished change as a whole, with fresh eyes.', READ_ONLY,
-      `# Integrator's report\n${json(integration)}\n\n# Lanes\n${ownership}\n\nCompare the result with the overall task. Look hardest at the seams between lanes. A blocker is something that makes the result wrong or incomplete.`,
+      `# Integrator's report\n${json(integration)}\n\n# Lanes\n${ownership}\n\n# Files changed outside every lane before integration\n${strayed ? strayed.join('\n') || 'none' : 'not checked'}\n\nCompare the result with the overall task. Look hardest at the seams between lanes. A blocker is something that makes the result wrong or incomplete.`,
     ), REVIEW)
     reviewed = review !== null
     blockers = (review?.issues ?? []).filter((i) => i.severity === 'blocker')
     if (integration?.passed && reviewed && !blockers.length) break
   }
-  return { ready: Boolean(integration?.passed && reviewed && !blockers.length), integration, blockers, lanes }
+  return { ready: Boolean(integration?.passed && reviewed && !blockers.length), strayed, integration, blockers, lanes }
 }
 
 // ---------- brawl ----------

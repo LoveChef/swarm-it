@@ -67,7 +67,8 @@ The numbers are the most agents one run can start. **Every agent uses tokens fro
 
 - **Finding and checking are separate jobs.** Nothing is `confirmed` until an agent that did not find it has tried to refute it. At `max`, it takes two of three.
 - **Builders cannot collide.** The engine refuses to start if two lanes claim the same file or directory.
-- **Nothing fails quietly.** Dead agents and skipped work come back in a `gaps` list. A finding whose skeptic died is `unverified`, never confirmed.
+- **Wandering builders get caught.** In a git repository, files that changed during a build but belong to no lane are listed in the result.
+- **Nothing fails quietly.** Dead agents and skipped work come back in a `gaps` list, shown right next to the results. A finding whose skeptic died is `unverified`, never confirmed.
 - **Limits are code.** Agent ceilings live in the engine, and the tests check them against the documented table.
 - **It never commits, pushes or deploys on its own.** Typing `/swarm-it` approves the swarm, nothing else.
 

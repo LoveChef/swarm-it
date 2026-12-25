@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -74,6 +77,7 @@ test('rejects bad arguments before spawning anything', async () => {
     [{ ...ok, mode: 'build' }, /must list the files/],
     [own(['src/a.js'], ['src/a.js']), /overlap/], [own(['src'], ['./src/b.js']), /overlap/],
     [own(['src/A.js'], ['src/a.js']), /overlap/], [own(['.'], ['x.js']), /overlap/],
+    [{ ...own(['a']), baseline: 'HEAD; rm -rf x' }, /tree id/],
     [own(['src/*.js']), /glob/], [own(['../x']), /relative/], [own(['/etc/x']), /relative/],
   ]
   for (const [args, message] of bad) {
@@ -156,4 +160,81 @@ test('brawl hides names from judges, ranks by score and survives dead contenders
   const dead = await run({ mode: 'brawl', task: 't', lanes: lanes(2) }, () => null)
   assert.equal(dead.result.decision, null)
   assert.equal(dead.result.agents, 2)
+})
+
+// `bash` on a Windows PATH can be WSL, so name Git Bash.
+const bash = process.platform === 'win32' ? 'C:\\Program Files\\Git\\bin\\bash.exe' : 'bash'
+const strayCommand = (prompt) => prompt.split('\n').find((l) => l.startsWith('NOW='))
+
+test('the stray check finds exactly the changed files no lane owns', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'swarm it '))
+  const project = join(root, 'packages/app')
+  const write = (file, text) => {
+    mkdirSync(dirname(join(root, file)), { recursive: true })
+    writeFileSync(join(root, file), text)
+  }
+  const sh = (command) => execFileSync(bash, ['-c', command], { cwd: project, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  try {
+    for (const file of ['packages/app/src/a.js', 'packages/app/gone.js', 'packages/app/dirty.js', 'packages/app/busy.js', 'packages/app/still.js', 'other.js']) write(file, '1')
+    sh('cd ../.. && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm x')
+    write('packages/app/dirty.js', 'user edit before the run')
+    write('packages/app/busy.js', 'user edit before the run')
+    const before = sh('git status --porcelain')
+    const skill = read('skills/swarm-it/SKILL.md')
+    const snapshot = skill.split('\n').find((l) => l.trim().startsWith('T=$(mktemp')).trim()
+    const baseline = sh(snapshot)
+    assert.match(baseline, /^[0-9a-f]{40}$/)
+    assert.equal(sh('git status --porcelain'), before, 'the real index was touched')
+
+    const args = { mode: 'build', size: 'warmup', task: 't', baseline, lanes: [
+      { name: 'a', brief: 'b', files: ['./SRC/', "it's.js"] },
+      { name: 'b', brief: 'b', files: ['app/[id]/page.tsx'] },
+    ] }
+    let printed
+    const { result, calls } = await run(args, (label, prompt) => {
+      if (label === 'build:a') {
+        write('packages/app/src/a.js', '2')
+        write('packages/app/src/deep/new.js', '2')
+        write("packages/app/it's.js", '2')
+        write('packages/app/app/[id]/page.tsx', '2')
+        write('packages/app/app/i/page.tsx', 'stray')
+        write('packages/app/busy.js', 'stray')
+        write('packages/app/å.js', 'stray')
+        write('other.js', 'stray')
+        rmSync(join(project, 'gone.js'))
+      }
+      if (label === 'integrate:1') {
+        const command = strayCommand(prompt)
+        assert.ok(command.includes(snapshot), 'SKILL.md and the engine use different snapshots')
+        printed = sh(command).split('\n')
+        return { ...greedy(label, prompt), strayed: { checked: true, files: printed } }
+      }
+      return label.includes('review') ? { issues: [] } : greedy(label, prompt)
+    })
+    assert.deepEqual(result.strayed.toSorted(), ['other.js', 'packages/app/app/i/page.tsx', 'packages/app/busy.js', 'packages/app/gone.js', 'packages/app/å.js'].toSorted())
+    assert.deepEqual(result.gaps, [])
+    assert.match(calls.find((c) => c.label === 'final-review:1').prompt, /before integration\n[^#]*other\.js/)
+
+    const whole = await run({ ...args, lanes: [{ name: 'a', brief: 'b', files: ['.'] }] }, greedy)
+    assert.equal(sh(strayCommand(whole.calls.find((c) => c.label === 'integrate:1').prompt)), 'other.js')
+  } finally {
+    rmSync(root, { recursive: true, force: true, maxRetries: 3 })
+  }
+})
+
+test('a stray check that did not run is a gap, never a clean result', async () => {
+  const args = { mode: 'build', size: 'juiced', task: 't', lanes: lanes(2, true) }
+  const none = await run(args, greedy)
+  assert.equal(none.result.strayed, null)
+  assert.match(none.result.gaps[0], /no baseline/)
+
+  const withBase = { ...args, baseline: 'a'.repeat(40) }
+  const failed = await run(withBase, (l, p) => ({ ...greedy(l, p), ...(l === 'integrate:1' && { strayed: { checked: false, files: [] } }) }))
+  assert.equal(failed.result.strayed, null)
+  assert.match(failed.result.gaps[0], /did not finish/)
+  assert.equal(strayCommand(failed.calls.find((c) => c.label === 'integrate:2').prompt), undefined)
+
+  const dead = await run(withBase, (l, p) => (l === 'integrate:1' ? null : greedy(l, p)))
+  assert.equal(dead.result.strayed, null)
+  assert.equal(dead.result.gaps.length, 2)
 })

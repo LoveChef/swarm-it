@@ -52,6 +52,11 @@ Good lanes barely overlap. "Security" and "more security" is one lane. Use as ma
 For `build`:
 - Every lane lists the files or directories it owns. The engine refuses overlapping lanes, since two agents writing one file silently lose work.
 - Settle shared interfaces (types, signatures, routes, schemas) before launch and put them in `context`. Create shared files yourself first.
+- In a git repository, run this from the project root right before launch and pass the id it prints as `baseline`. The engine then lists files that changed but belong to no lane. It leaves the user's index alone. On Windows, use Git Bash.
+
+  ```bash
+  T=$(mktemp -d); cp "$(git rev-parse --git-path index)" "$T/i" 2>/dev/null; GIT_INDEX_FILE="$T/i" git add -A && GIT_INDEX_FILE="$T/i" git write-tree; rm -r "$T"
+  ```
 - If the work cannot be split without overlap, use fewer lanes, or do it yourself.
 
 A task can need two runs, such as a brawl to choose a design and then a build. Read the first result before launching the second.
@@ -79,7 +84,7 @@ Always send a launch message first, in full voice: one to three lines with what 
 
 - `args` is a JSON object, never a string.
 - `check` is optional: the command that proves the work. Builds should nearly always have one.
-- `build` lanes also need `"files": ["src/api/", "tests/api.test.ts"]`, relative to the project root.
+- `build` lanes also need `"files": ["src/api/", "tests/api.test.ts"]`, relative to the project root, and `"baseline"` next to `lanes` when there is one.
 - If the engine rejects the arguments, fix what its message names and relaunch.
 - If the tool refuses `scriptPath` because the file is outside the working directory, read `${CLAUDE_SKILL_DIR}/engine/swarm.js` and pass its exact contents as `script` with the same `args`. Do not shorten or rewrite it.
 - The run happens in the background. End your turn after launching and pick up at step 6 when the result arrives. Do not guess at results.
@@ -91,11 +96,16 @@ Always send a launch message first, in full voice: one to three lines with what 
 The engine returns data, not truth. Before reporting:
 - `hunt`: open the evidence for the findings you will lead with. Merge duplicates. `unverified` means nobody settled it, so report it as unsettled.
 - `build`: read the diff and run `check` yourself. An agent saying "tests pass" is a rumour.
+- `build`: look at every file in `strayed`. It changed during the build but belongs to no lane, so a builder wandered or the user edited it. Do not revert it on a guess. `null` means nobody checked. Git-ignored files are never seen.
 - `brawl`: confirm the winner fits constraints the judges could not see.
-- Always look at `gaps`. It lists agents that died and work that was skipped.
+- Always look at `gaps`. It lists agents that died, work that was skipped and checks that did not run.
 
 ## 7. Report
 
-Open with a reaction in full voice that carries the headline result, on its own lines. A report that starts like a normal code review has lost the voice. Then the facts, plainly enough that someone who hates streamers could act on them: findings with `file:line` ordered by severity, or what changed and what `check` printed, or the choice and why it won. Finish with what was not covered and how many agents ran.
+Open with a reaction in full voice that carries the headline result, on its own lines. A report that starts like a normal code review has lost the voice. Then the facts, plainly enough that someone who hates streamers could act on them: findings with `file:line` ordered by severity, or what changed and what `check` printed, or the choice and why it won.
+
+Put `gaps` right next to the results they weaken, never at the bottom: directly after the confirmed findings, the list of changes or the choice, under its own heading. If there are any, the opening says the run was partial. Files in `strayed` go in the same place. If there are no gaps, say so in one line.
+
+Finish with how many agents ran.
 
 If it went badly, say it went badly. Hype never upgrades a failure.
