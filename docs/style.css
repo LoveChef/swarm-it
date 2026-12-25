@@ -13,6 +13,9 @@ p{max-width:66ch;margin:0 0 16px}
 .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center;padding-top:64px}
 .burst{width:100%;height:auto}
 .burst g{stroke-width:3;stroke-linecap:round}
+.film{margin:56px 0 0}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#F5F4EF}
+.film figcaption{max-width:66ch;margin-top:12px;color:var(--dim);font-size:15px}
 pre{background:#0B0D11;border:1px solid var(--line);border-radius:8px;padding:16px 18px;overflow-x:auto;font:15px/1.6 var(--mono);margin:0 0 16px}
 code{font-family:var(--mono);font-size:.94em}
 .scroll{overflow-x:auto}
@@ -22,5 +25,5 @@ thead th{color:var(--dim);font-weight:500}
 tbody th{font-family:var(--mono);color:var(--hot)}
 li{max-width:66ch;margin-bottom:8px}
 footer{color:var(--dim);font-size:15px;margin-top:80px;padding-bottom:48px}
-@media(max-width:720px){.hero{grid-template-columns:1fr;padding-top:32px}.burst{order:-1}h2{margin-top:56px}}
+@media(max-width:720px){.hero{grid-template-columns:1fr;padding-top:32px}.burst{order:-1}h2{margin-top:56px}.film{margin-top:32px}}
 nav{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:24px}
