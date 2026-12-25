@@ -40,7 +40,11 @@
 </ul>
 <p>For a small fix, or a chain of steps that each need the last one, a single session is cheaper and usually faster.</p>
 <h2>Run your first swarm</h2>
+<p>macOS or Linux:</p>
 <pre><code>git clone https://github.com/LoveChef/swarm-it.git &amp;&amp; ./swarm-it/install.sh</code></pre>
+<p>Windows, in PowerShell:</p>
+<pre><code>git clone https://github.com/LoveChef/swarm-it.git
+powershell -ExecutionPolicy Bypass -File swarm-it\install.ps1</code></pre>
 <p>Open a new Claude Code session and start small. <code>warmup</code> caps a bug hunt at 6 agents:</p>
 <pre><code>/swarm-it warmup hunt for bugs in the payment code</code></pre>
 <p>See the <a href="/swarm-it/#limits">agent limits</a> for every size and mode.</p>

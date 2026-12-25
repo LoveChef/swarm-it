@@ -18,13 +18,22 @@ The voice is a joke. The engine is not.
 
 ## Install
 
-Install the `/swarm-it` slash command for Claude Code on macOS or Linux:
+Install the `/swarm-it` slash command for Claude Code.
+
+macOS or Linux:
 
 ```bash
 git clone https://github.com/LoveChef/swarm-it.git && ./swarm-it/install.sh
 ```
 
-Start a new Claude Code session and type `/swarm-it`. To update, `git pull` and run the installer again. To remove it, run `./swarm-it/install.sh --uninstall`.
+Windows, in PowerShell:
+
+```powershell
+git clone https://github.com/LoveChef/swarm-it.git
+powershell -ExecutionPolicy Bypass -File swarm-it\install.ps1
+```
+
+Start a new Claude Code session and type `/swarm-it`. To update, `git pull` and run the installer again. To remove it, run the installer with `--uninstall` (`-Uninstall` on Windows).
 
 You need a Claude Code version with the `Workflow` tool for the full engine. Without it, the skill runs the same shape with ordinary subagents.
 

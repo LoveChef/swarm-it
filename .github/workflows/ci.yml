@@ -9,17 +9,38 @@ jobs:
   test:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - run: node --test tests/*.test.mjs
+        shell: bash
       - name: Installer round trip
+        if: runner.os != 'Windows'
         run: |
           export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude config"
           ./install.sh && ./install.sh
           diff -r skills/swarm-it "$CLAUDE_CONFIG_DIR/skills/swarm-it"
           ./install.sh --uninstall
           test ! -e "$CLAUDE_CONFIG_DIR/skills/swarm-it"
+      - name: Installer round trip (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP\\claude config"
+          dest="$CLAUDE_CONFIG_DIR/skills/swarm-it"
+          for ps in powershell pwsh; do
+            install() { "$ps" -NoProfile -ExecutionPolicy Bypass -File install.ps1 "$@"; }
+            install && install
+            diff -r skills/swarm-it "$dest"
+            install -Uninstall
+            test ! -e "$dest"
+            # A folder we did not make must survive both commands.
+            mkdir -p "$dest" && echo mine > "$dest/SKILL.md"
+            if install || install -Uninstall; then exit 1; fi
+            grep -q mine "$dest/SKILL.md"
+            test "$(ls -A "$CLAUDE_CONFIG_DIR/skills")" = swarm-it
+            rm -r "$dest"
+          done
       - if: runner.os == 'Linux'
         run: shellcheck install.sh
